@@ -3,13 +3,15 @@ Creates the roles + a small set of demo data (safe to run several times)."""
 from datetime import date
 from decimal import Decimal
 
+from django.core.files.base import ContentFile
+
 from django.core.management.base import BaseCommand
 
 from accounts.models import Role, User
-from applications.models import AcademicPeriod
+from applications.models import AcademicPeriod, Application, ApplicationChoice
 from residences.models import (AccommodationType, Borough, Building, Equipment, Floor,
                                Price, Residence, Room, Service)
-from students.models import University
+from students.models import Document, Student, University
 
 
 class Command(BaseCommand):
@@ -60,4 +62,31 @@ class Command(BaseCommand):
             Price.objects.create(residence=res, accommodation_type=types["en_suite"],
                                  amount=Decimal("250.00"), payment_frequency="weekly",
                                  start_date=date(2026, 9, 1), included_charges="Internet, water")
+        self.seed_students(res, types)
         self.stdout.write(self.style.SUCCESS("Demo data ready. Staff password: Demo1234!"))
+
+    def seed_students(self, res, types):
+        """Two applications under review (one complete) + one incomplete student."""
+        uni = University.objects.first()
+        period = AcademicPeriod.objects.first()
+        demo = [("Amara", "Okafor", "amara@student.test", True),
+                ("Liam", "Chen", "liam@student.test", True),
+                ("Sofia", "Rossi", "sofia@student.test", False)]
+        for first, last, email, complete in demo:
+            student, created = Student.objects.get_or_create(email=email, defaults=dict(
+                first_name=first, last_name=last, phone="07000 000000" if complete else "",
+                student_number=f"UCL{abs(hash(email)) % 10000:04d}" if complete else "",
+                course="Computer Science", emergency_contact="Parent 07111 111111",
+                university=uni))
+            if not created:
+                continue
+            if complete:
+                doc = Document(student=student, file_name="enrolment_letter.txt",
+                               document_type="Enrolment letter")
+                doc.file.save("enrolment_letter.txt", ContentFile(b"demo"), save=True)
+            app = Application.objects.create(
+                student=student, academic_period=period, arrival_date=date(2026, 9, 14),
+                departure_date=date(2027, 6, 30), preferred_type=types["en_suite"],
+                budget=Decimal("300"), channel="online",
+                status="under_review" if complete else "draft")
+            ApplicationChoice.objects.create(application=app, residence=res, preference_order=1)

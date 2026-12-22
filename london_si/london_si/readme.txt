@@ -10,7 +10,7 @@ INSTALL (first time)
   python manage.py createsuperuser  (optional)
   python manage.py runserver
 
-Open http://127.0.0.1:8000/admin/
+Open http://127.0.0.1:8000/   (admin: /admin/)
 Demo staff accounts: <role>@lsl.test  (e.g. admin@lsl.test), password Demo1234!
 
 APPS
@@ -24,3 +24,11 @@ APPS
   finance       Invoice, Payment, PaymentAllocation, SecurityDeposit
   maintenance   MaintenanceRequest, Complaint
   reports       dashboards and statistics (to do)
+
+SCREENS (step A + B)
+  Properties   residences, buildings, floors, rooms, types, prices, availability search
+  Admissions   students, guarantors, universities, documents, applications
+               (choices, completeness check, accept / reject / waiting list),
+               proposals -> reservations (confirm runs the overlap rules)
+  Business rules: applications/services.py     Role checks: core/permissions.py
+  Generic CRUD builder: core/crud.py           Tests: python manage.py test

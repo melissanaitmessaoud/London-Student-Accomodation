@@ -133,7 +133,7 @@ class Price(BaseModel):
         ordering = ["-start_date"]
 
     def clean(self):
-        if self.end_date and self.end_date < self.start_date:
+        if self.start_date and self.end_date and self.end_date < self.start_date:
             raise ValidationError("end_date must be after start_date")
 
     def __str__(self):

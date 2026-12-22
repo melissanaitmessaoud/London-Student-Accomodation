@@ -56,7 +56,7 @@ class Application(BaseModel):
         ordering = ["-submission_date"]
 
     def clean(self):
-        if self.departure_date <= self.arrival_date:
+        if self.arrival_date and self.departure_date and self.departure_date <= self.arrival_date:
             raise ValidationError("departure_date must be after arrival_date")
         # rule: a refused application keeps its date and reason
         if self.status == self.REJECTED and (not self.rejection_reason or not self.decision_date):
