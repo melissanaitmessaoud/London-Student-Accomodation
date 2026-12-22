@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 m-0">{{ object.name }} <small class="text-muted">{{ object.code }}</small></h1>
+  <div>{% if can_write %}<a class="btn btn-outline-primary" href="{% url 'residence_update' object.pk %}">Edit</a>{% endif %}
+  <a class="btn btn-link" href="{% url 'residence_list' %}">Back to list</a></div>
+</div>
+<div class="row g-3">
+  <div class="col-md-5"><div class="card"><dl class="row m-0 p-3">
+    {% for label, value in fields %}<dt class="col-sm-5">{{ label }}</dt><dd class="col-sm-7">{{ value }}</dd>{% endfor %}
+    <dt class="col-sm-5">Phone</dt><dd class="col-sm-7">{{ object.phone|default:"-" }}</dd>
+    <dt class="col-sm-5">E-mail</dt><dd class="col-sm-7">{{ object.email|default:"-" }}</dd>
+    <dt class="col-sm-5">Manager</dt><dd class="col-sm-7">{{ object.manager|default:"-" }}</dd>
+  </dl></div></div>
+  <div class="col-md-7">
+    <div class="card mb-3"><div class="card-header">Buildings and floors</div>
+      <ul class="list-group list-group-flush">
+      {% for b in object.buildings.all %}<li class="list-group-item"><strong>{{ b.name }}</strong>:
+        {% for f in b.floors.all %}floor {{ f.floor_number }}{% if not forloop.last %}, {% endif %}{% empty %}no floors{% endfor %}</li>
+      {% empty %}<li class="list-group-item text-muted">No buildings yet.</li>{% endfor %}
+      </ul></div>
+    <div class="card"><div class="card-header">Prices</div>
+      <ul class="list-group list-group-flush">
+      {% for p in object.prices.all %}<li class="list-group-item">{{ p.accommodation_type }}: GBP {{ p.amount }} {{ p.get_payment_frequency_display|lower }}
+        <span class="text-muted small">({{ p.start_date }} to {{ p.end_date|default:"open" }})</span></li>
+      {% empty %}<li class="list-group-item text-muted">No prices yet.</li>{% endfor %}
+      </ul></div>
+  </div>
+</div>
+{% endblock %}

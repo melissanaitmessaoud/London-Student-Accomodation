@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3 mb-4">Dashboard</h1>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body"><div class="text-muted small">Residences</div><div class="fs-2">{{ residences }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body"><div class="text-muted small">Rooms</div><div class="fs-2">{{ rooms }}</div></div></div></div>
+</div>
+<div class="card"><div class="card-header">Rooms by status</div>
+  <ul class="list-group list-group-flush">
+    {% for label, n in statuses %}<li class="list-group-item d-flex justify-content-between">{{ label }}<span class="badge text-bg-primary">{{ n }}</span></li>{% endfor %}
+  </ul></div>
+{% endblock %}
