@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 m-0">Proposal: {{ object.room }}</h1>
+  <a class="btn btn-link" href="{% url 'proposal_list' %}">Back to list</a>
+</div>
+<div class="card mb-3" style="max-width:700px"><dl class="row m-0 p-3">
+  <dt class="col-sm-4">Student</dt><dd class="col-sm-8">{{ object.application.student }}</dd>
+  <dt class="col-sm-4">Application</dt><dd class="col-sm-8"><a href="{% url 'application_detail' object.application.pk %}">open</a></dd>
+  <dt class="col-sm-4">Room</dt><dd class="col-sm-8">{{ object.room }} ({{ object.room.accommodation_type }})</dd>
+  <dt class="col-sm-4">Proposed on</dt><dd class="col-sm-8">{{ object.proposal_date }}</dd>
+  <dt class="col-sm-4">Arrival</dt><dd class="col-sm-8">{{ object.arrival_date }}</dd>
+  <dt class="col-sm-4">Expires</dt><dd class="col-sm-8">{{ object.expiry_date|default:"-" }}</dd>
+  <dt class="col-sm-4">Status</dt><dd class="col-sm-8">{{ object.get_status_display }}</dd>
+  {% if object.reservation %}<dt class="col-sm-4">Reservation</dt><dd class="col-sm-8"><a href="{% url 'reservation_detail' object.reservation.pk %}">open</a></dd>{% endif %}
+</dl></div>
+{% if object.status == 'pending' %}
+<div class="d-flex gap-2">
+  <form method="post" action="{% url 'proposal_respond' object.pk 'accept' %}">{% csrf_token %}<button class="btn btn-success">Student accepts</button></form>
+  <form method="post" action="{% url 'proposal_respond' object.pk 'decline' %}">{% csrf_token %}<button class="btn btn-outline-danger">Student declines</button></form>
+</div>
+{% endif %}
+{% endblock %}
