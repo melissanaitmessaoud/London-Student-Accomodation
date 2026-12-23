@@ -2,7 +2,7 @@ from django import forms
 
 from residences.forms import BootstrapMixin, DateInput
 
-from .models import Application, ApplicationChoice, Proposal
+from .models import AcademicPeriod, Application, ApplicationChoice, Proposal
 
 
 class ApplicationForm(BootstrapMixin, forms.ModelForm):
@@ -26,3 +26,10 @@ class ProposalForm(BootstrapMixin, forms.Form):
     arrival_date = forms.DateField(widget=DateInput())
     expiry_date = forms.DateField(widget=DateInput(), required=False,
                                   help_text="Empty = 7 days from today")
+
+
+class AcademicPeriodForm(BootstrapMixin, forms.ModelForm):
+    class Meta:
+        model = AcademicPeriod
+        fields = ["label", "start_date", "end_date"]
+        widgets = {"start_date": DateInput(), "end_date": DateInput()}

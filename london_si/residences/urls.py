@@ -4,9 +4,12 @@ from core.crud import crud_urls
 from core.permissions import STAFF
 
 from . import views
-from .forms import (AccommodationTypeForm, BuildingForm, FloorForm, PriceForm,
-                    ResidenceForm, RoomForm)
-from .models import AccommodationType, Building, Floor, Price, Residence, Room
+from .forms import (AccommodationTypeForm, ApartmentForm, BoroughForm, BuildingForm,
+                    EquipmentForm, FacilityForm, FloorForm, PeriodForm, PriceForm,
+                    ResidenceForm, RoomForm, ServiceForm)
+from .models import (AccommodationType, Apartment, Borough, Building, Equipment,
+                     FacilityBooking, Floor, Price, Residence, Room, RoomStatusPeriod,
+                     Service, SharedFacility)
 
 urlpatterns = [
     path("availability/", views.availability, name="availability"),
@@ -56,3 +59,29 @@ urlpatterns += crud_urls(
     filters=["accommodation_type", "status"],
     select_related=["accommodation_type", "floor__building__residence"],
 )
+
+urlpatterns += crud_urls("borough", Borough, BoroughForm, columns=[("Name", "name")],
+                         search_fields=["name"])
+urlpatterns += crud_urls(
+    "apartment", Apartment, ApartmentForm,
+    columns=[("Floor", "floor"), ("Number", "apartment_number"), ("Surface m2", "surface_area")],
+    search_fields=["apartment_number"], filters=["floor"])
+urlpatterns += crud_urls("service", Service, ServiceForm, columns=[("Name", "name")],
+                         search_fields=["name"])
+urlpatterns += crud_urls(
+    "equipment", Equipment, EquipmentForm, title="Equipment", plural="equipment-items",
+    columns=[("Name", "name"), ("Description", "description")], search_fields=["name"])
+urlpatterns += crud_urls(
+    "facility", SharedFacility, FacilityForm, plural="facilities", title="Shared facilities",
+    columns=[("Name", "name"), ("Category", "category"), ("Capacity", "capacity"),
+             ("Residence", "residence")],
+    search_fields=["name"], filters=["residence", "category"])
+urlpatterns += crud_urls(
+    "period", RoomStatusPeriod, PeriodForm, title="Unavailability periods",
+    columns=[("Room", "room"), ("Status", "status"), ("From", "start_date"),
+             ("To", "end_date"), ("Reason", "reason")], filters=["status"])
+urlpatterns += crud_urls(
+    "booking", FacilityBooking, None, readonly=True, title="Facility bookings",
+    columns=[("Facility", "facility"), ("Student", "student"), ("Date", "date"),
+             ("From", "start_time"), ("To", "end_time"), ("Status", "status")],
+    filters=["facility", "status"])

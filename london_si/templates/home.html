@@ -2,11 +2,19 @@
 {% block content %}
 <h1 class="h3 mb-4">Dashboard</h1>
 <div class="row g-3 mb-4">
-  <div class="col-6 col-md-3"><div class="card"><div class="card-body"><div class="text-muted small">Residences</div><div class="fs-2">{{ residences }}</div></div></div></div>
-  <div class="col-6 col-md-3"><div class="card"><div class="card-body"><div class="text-muted small">Rooms</div><div class="fs-2">{{ rooms }}</div></div></div></div>
+  {% for c in cards %}<div class="col-6 col-md-3"><a class="card h-100 text-decoration-none" href="{{ c.url }}">
+    <div class="card-body"><div class="text-muted small">{{ c.label }}</div><div class="fs-3">{{ c.value }}</div></div></a></div>{% endfor %}
 </div>
-<div class="card"><div class="card-header">Rooms by status</div>
-  <ul class="list-group list-group-flush">
-    {% for label, n in statuses %}<li class="list-group-item d-flex justify-content-between">{{ label }}<span class="badge text-bg-primary">{{ n }}</span></li>{% endfor %}
-  </ul></div>
+{% if shortcuts %}
+<div class="card no-print"><div class="card-header">My shortcuts</div><div class="card-body">
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    {% for key, label, url, on in shortcuts %}{% if on %}<a class="btn btn-primary" href="{{ url }}">{{ label }}</a>{% endif %}{% endfor %}
+  </div>
+  <details><summary>Choose my shortcuts</summary>
+    <form method="post" action="{% url 'save_shortcuts' %}" class="mt-2">{% csrf_token %}
+      {% for key, label, url, on in shortcuts %}<div class="form-check"><input class="form-check-input" type="checkbox" name="key" value="{{ key }}" {% if on %}checked{% endif %}> <label>{{ label }}</label></div>{% endfor %}
+      <button class="btn btn-sm btn-outline-primary mt-2">Save</button>
+    </form></details>
+</div></div>
+{% endif %}
 {% endblock %}

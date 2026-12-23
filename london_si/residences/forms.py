@@ -1,6 +1,7 @@
 from django import forms
 
-from .models import (AccommodationType, Building, Floor, Price, Residence, Room)
+from .models import (AccommodationType, Apartment, Borough, Building, Equipment, Floor,
+                     Price, Residence, Room, RoomStatusPeriod, Service, SharedFacility)
 
 
 class BootstrapMixin:
@@ -55,7 +56,7 @@ class PriceForm(BootstrapMixin, forms.ModelForm):
     class Meta:
         model = Price
         fields = ["residence", "accommodation_type", "amount", "payment_frequency",
-                  "start_date", "end_date", "included_charges"]
+                  "start_date", "end_date", "included_charges", "discount_percent", "conditions"]
         widgets = {"start_date": DateInput(), "end_date": DateInput()}
 
 
@@ -65,3 +66,18 @@ class RoomForm(BootstrapMixin, forms.ModelForm):
         fields = ["floor", "room_number", "accommodation_type", "apartment", "surface_area",
                   "capacity", "status", "available_from", "description", "equipments", "photo"]
         widgets = {"available_from": DateInput()}
+
+
+def _form(model_class, names, **widget_map):
+    """Short way to declare the simple reference forms."""
+    meta = type("Meta", (), {"model": model_class, "fields": names, "widgets": widget_map})
+    return type(forms.ModelForm)(f"{model_class.__name__}Form", (BootstrapMixin, forms.ModelForm), {"Meta": meta})
+
+
+BoroughForm = _form(Borough, ["name"])
+ApartmentForm = _form(Apartment, ["floor", "apartment_number", "surface_area"])
+ServiceForm = _form(Service, ["name"])
+EquipmentForm = _form(Equipment, ["name", "description"])
+FacilityForm = _form(SharedFacility, ["residence", "name", "category", "capacity"])
+PeriodForm = _form(RoomStatusPeriod, ["room", "status", "start_date", "end_date", "reason"],
+                   start_date=DateInput(), end_date=DateInput())

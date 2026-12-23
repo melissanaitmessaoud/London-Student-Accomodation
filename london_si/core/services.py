@@ -5,7 +5,8 @@ from accounts.models import AuditLog, Notification
 def audit(request, action, obj, details=""):
     """Write a line in the audit journal (who did what, on which record)."""
     AuditLog.objects.create(
-        user=request.user if request.user.is_authenticated else None,
+        user=request.user if getattr(request, "user", None) and request.user.is_authenticated
+        else None,
         action=action, object_type=obj.__class__.__name__, object_id=str(obj.pk),
         details=details, ip_address=request.META.get("REMOTE_ADDR"),
     )
