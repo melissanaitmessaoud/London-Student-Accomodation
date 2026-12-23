@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "finance",
     "maintenance",
     "reports",
+    "api",
 ]
 
 AUTH_USER_MODEL = "accounts.User"

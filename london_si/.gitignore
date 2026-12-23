@@ -8,3 +8,6 @@ media/
 .vscode/
 *.log
 staticfiles/
+
+# frontend
+frontend/node_modules/

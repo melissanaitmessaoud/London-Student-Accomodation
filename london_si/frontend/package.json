@@ -1,0 +1,11 @@
+{
+  "name": "london-student-living-frontend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.jsx --bundle --minify --jsx=automatic --define:process.env.NODE_ENV=\\\"production\\\" --outdir=../static/app",
+    "watch": "esbuild src/main.jsx --bundle --sourcemap --jsx=automatic --define:process.env.NODE_ENV=\\\"development\\\" --outdir=../static/app --watch"
+  },
+  "dependencies": { "react": "^19.2.0", "react-dom": "^19.2.0" },
+  "devDependencies": { "esbuild": "^0.28.0" }
+}

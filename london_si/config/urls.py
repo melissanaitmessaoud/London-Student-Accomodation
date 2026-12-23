@@ -11,12 +11,14 @@ Class-based views
     1. Add an import:  from other_app.views import Home
     2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
 Including another URLconf
-    1. Import the include() function: from django.urls import include, path
+    1. Import the include() function: from django.urls import include, path, re_path
+from django.views.generic import TemplateView
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import path, include, re_path
+from django.views.generic import TemplateView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -30,4 +32,6 @@ urlpatterns = [
     path("", include("finance.urls")),
     path("", include("maintenance.urls")),
     path("", include("reports.urls")),
+    path("api/", include("api.urls")),
+    re_path(r"^app(?:/.*)?$", TemplateView.as_view(template_name="spa.html"), name="spa"),
 ]

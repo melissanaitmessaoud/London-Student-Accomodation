@@ -1,7 +1,9 @@
 """Role-based dashboards, shortcuts and protected media files."""
+import posixpath
 from datetime import timedelta
 
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Sum
 from django.shortcuts import redirect, render
@@ -137,8 +139,6 @@ def save_shortcuts(request):
 
 
 def _may_read(user, path):
-    if path.startswith("rooms/"):
-        return True
     student = getattr(user, "student_profile", None)
     if path.startswith(("documents/", "right_to_rent/")):
         if user_has_role(user, ADMISSIONS + ["residence_manager"]):
@@ -153,9 +153,14 @@ def _may_read(user, path):
             or MaintenanceRequest.objects.filter(photo=path, student=student).exists())
 
 
-@login_required
 def protected_media(request, path):
-    """Uploaded files are private: only allowed users can download them."""
-    if not _may_read(request.user, path):
+    """Room and residence photos are public; every other upload is private."""
+    clean = posixpath.normpath(path)
+    if clean != path or clean.startswith(("/", "..")) or "\\" in path:
         raise PermissionDenied
-    return serve(request, path, document_root=settings.MEDIA_ROOT)
+    if not clean.startswith(("rooms/", "residences/")):
+        if not request.user.is_authenticated:
+            return redirect_to_login(request.get_full_path())
+        if not _may_read(request.user, clean):
+            raise PermissionDenied
+    return serve(request, clean, document_root=settings.MEDIA_ROOT)

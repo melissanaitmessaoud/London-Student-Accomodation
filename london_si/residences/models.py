@@ -29,6 +29,10 @@ class Residence(BaseModel):
     email = models.EmailField(blank=True)
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=ACTIVE)
     borough = models.ForeignKey(Borough, on_delete=models.PROTECT, related_name="residences")
+    description = models.TextField(blank=True)
+    photo = models.ImageField(upload_to="residences/", null=True, blank=True)
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     manager = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
         related_name="managed_residences",
@@ -302,3 +306,54 @@ class FacilityBooking(BaseModel):
 
     def __str__(self):
         return f"{self.facility} {self.date} {self.start_time}"
+
+
+class ViewingSlot(BaseModel):
+    """A visit time offered by staff. Nothing is bookable unless it exists here."""
+    residence = models.ForeignKey(Residence, on_delete=models.CASCADE,
+                                  related_name="viewing_slots")
+    starts_at = models.DateTimeField()
+    capacity = models.PositiveSmallIntegerField(default=1)
+
+    class Meta:
+        ordering = ["starts_at"]
+        unique_together = ("residence", "starts_at")
+
+    def free_places(self):
+        return max(self.capacity - self.requests.exclude(status="cancelled")
+                   .exclude(status="declined").count(), 0)
+
+    def __str__(self):
+        return f"{self.residence.code} {self.starts_at:%d %b %Y %H:%M}"
+
+
+class ViewingRequest(BaseModel):
+    REQUESTED, CONFIRMED, DECLINED, CANCELLED = "requested", "confirmed", "declined", "cancelled"
+    slot = models.ForeignKey(ViewingSlot, on_delete=models.CASCADE, related_name="requests")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                             related_name="viewing_requests")
+    accommodation_type = models.ForeignKey(AccommodationType, on_delete=models.SET_NULL,
+                                           null=True, blank=True, related_name="+")
+    name = models.CharField(max_length=200)
+    phone = models.CharField(max_length=30)
+    message = models.TextField(blank=True)
+    status = models.CharField(max_length=10, default=REQUESTED, choices=[
+        (REQUESTED, "Requested"), (CONFIRMED, "Confirmed"),
+        (DECLINED, "Declined"), (CANCELLED, "Cancelled")])
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.name} - {self.slot}"
+
+
+class Favourite(BaseModel):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                             related_name="favourites")
+    residence = models.ForeignKey(Residence, on_delete=models.CASCADE, related_name="+")
+    accommodation_type = models.ForeignKey(AccommodationType, on_delete=models.CASCADE,
+                                           related_name="+")
+
+    class Meta:
+        unique_together = ("user", "residence", "accommodation_type")

@@ -30,7 +30,7 @@ class ResidenceForm(BootstrapMixin, forms.ModelForm):
     class Meta:
         model = Residence
         fields = ["code", "name", "address", "postcode", "phone", "email",
-                  "borough", "manager", "status"]
+                  "borough", "manager", "status", "description", "photo", "latitude", "longitude"]
 
 
 class BuildingForm(BootstrapMixin, forms.ModelForm):
