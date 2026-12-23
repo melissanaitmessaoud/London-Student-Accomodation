@@ -36,8 +36,8 @@ SHORTCUTS = {
 }
 
 
-def _card(label, value, url_name=None, query=""):
-    return {"label": label, "value": value,
+def _card(label, value, url_name=None, query="", group="Overview", alert=False):
+    return {"label": label, "value": value, "group": group, "alert": alert,
             "url": reverse(url_name) + query if url_name else ""}
 
 
@@ -67,13 +67,15 @@ def _staff_cards(user):
                   apps.filter(submission_date__gte=today - timedelta(days=7)).count(),
                   "application_list"),
             _card("Incomplete files", apps.filter(status="incomplete").count(),
-                  "application_list", "?status=incomplete"),
+                  "application_list", "?status=incomplete", alert=True),
             _card("Waiting for a decision", apps.filter(status="under_review").count(),
                   "application_list", "?status=under_review"),
             _card("Reservations to confirm",
                   Reservation.objects.filter(status="pending").count(),
                   "reservation_list", "?status=pending"),
         ]
+        for card in cards[-4:]:
+            card["group"] = "Admissions"
     if user_has_role(user, ["residence_manager", "maintenance"]):
         by = dict(Room.objects.values_list("status").annotate(n=Count("id")).order_by())
         confirmed = Reservation.objects.filter(status="confirmed")
@@ -89,8 +91,10 @@ def _staff_cards(user):
                   confirmed.filter(end_date__range=(today, soon)).count(), "reservation_list"),
             _card("Open incidents", open_requests.count(), "request_list"),
             _card("Late interventions", open_requests.filter(late_filter()).count(),
-                  "request_list", "?late_only=on"),
+                  "request_list", "?late_only=on", alert=True),
         ]
+        for card in cards[-7:]:
+            card["group"] = "Rooms and residents"
     if user_has_role(user, ["finance_officer"]):
         finance.update_overdue()
         month = Payment.objects.filter(status="valid", payment_date__year=today.year,
@@ -102,9 +106,11 @@ def _staff_cards(user):
             _card("Received this month (GBP)", month.aggregate(t=Sum("amount"))["t"] or 0,
                   "payment_list"),
             _card("Late invoices", unpaid.filter(status="overdue").count(),
-                  "invoice_list", "?status=overdue"),
+                  "invoice_list", "?status=overdue", alert=True),
             _card("Student balances (GBP)", sum(i.balance for i in unpaid), "balance_list"),
         ]
+        for card in cards[-4:]:
+            card["group"] = "Finance"
     if not cards:
         cards = [_card("Residences", Residence.objects.count(), "residence_list"),
                  _card("Rooms", Room.objects.count(), "room_list")]

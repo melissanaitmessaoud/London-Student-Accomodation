@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { money, useFetch } from '../lib';
 import { HomeCard, Loading, Problem } from '../ui';
 import MapView from '../MapView';
+import SortMenu from '../SortMenu';
 
 const EMPTY = { q: '', borough: '', type: '', max: '', unit: 'weekly', moveIn: '', weeks: '44', university: '', km: '', bathroom: false, furnished: false, amenities: [] };
 const SORTS = { low: 'Price: low to high', high: 'Price: high to low', near: 'Closest to campus', name: 'Name' };
@@ -73,9 +74,7 @@ export default function Explore({ query }) {
             <button key={t.value} className={'chip' + (filters.type === t.value ? ' on' : '')} onClick={() => set('type', filters.type === t.value ? '' : t.value)}>{t.label}</button>
           ))}
           <button className={'chip' + (panel ? ' on' : '')} aria-expanded={panel} onClick={() => setPanel(!panel)}>All filters</button>
-          <select aria-label="Sort by" value={sort} onChange={(e) => setSort(e.target.value)}>
-            {Object.entries(SORTS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-          </select>
+          <SortMenu options={SORTS} value={sort} onChange={setSort} />
         </div>
         {panel && (
           <div className="panel filters">

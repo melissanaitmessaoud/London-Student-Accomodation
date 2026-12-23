@@ -1,20 +1,26 @@
 {% extends "base.html" %}
 {% block content %}
-<h1 class="h3 mb-4">Dashboard</h1>
-<div class="row g-3 mb-4">
-  {% for c in cards %}<div class="col-6 col-md-3"><a class="card h-100 text-decoration-none" href="{{ c.url }}">
-    <div class="card-body"><div class="text-muted small">{{ c.label }}</div><div class="fs-3">{{ c.value }}</div></div></a></div>{% endfor %}
-</div>
+<h1 class="h3 mb-1">Good to see you{% if user.first_name %}, {{ user.first_name }}{% endif %}.</h1>
+<p class="text-muted mb-3">{% now "l j F Y" %}</p>
 {% if shortcuts %}
-<div class="card no-print"><div class="card-header">My shortcuts</div><div class="card-body">
-  <div class="d-flex flex-wrap gap-2 mb-3">
-    {% for key, label, url, on in shortcuts %}{% if on %}<a class="btn btn-primary" href="{{ url }}">{{ label }}</a>{% endif %}{% endfor %}
-  </div>
+<div class="shortcuts no-print">
+  {% for key, label, url, on in shortcuts %}{% if on %}<a class="btn btn-primary" href="{{ url }}">{{ label }}</a>{% endif %}{% endfor %}
   <details><summary>Choose my shortcuts</summary>
-    <form method="post" action="{% url 'save_shortcuts' %}" class="mt-2">{% csrf_token %}
-      {% for key, label, url, on in shortcuts %}<div class="form-check"><input class="form-check-input" type="checkbox" name="key" value="{{ key }}" {% if on %}checked{% endif %}> <label>{{ label }}</label></div>{% endfor %}
-      <button class="btn btn-sm btn-outline-primary mt-2">Save</button>
-    </form></details>
-</div></div>
+    <form method="post" action="{% url 'save_shortcuts' %}">{% csrf_token %}
+      {% for key, label, url, on in shortcuts %}<div class="form-check"><input class="form-check-input" type="checkbox" name="key" id="sc-{{ key }}" value="{{ key }}" {% if on %}checked{% endif %}> <label class="form-check-label" for="sc-{{ key }}">{{ label }}</label></div>{% endfor %}
+      <button class="btn btn-sm btn-primary mt-2">Save shortcuts</button>
+    </form>
+  </details>
+</div>
 {% endif %}
+{% regroup cards by group as groups %}
+<div class="board">
+  {% for g in groups %}<section class="ledger">
+    <h2>{{ g.grouper }}</h2>
+    {% for c in g.list %}
+      {% if c.url %}<a href="{{ c.url }}" class="{% if c.value == 0 %}zero{% elif c.alert %}alert-row{% endif %}"><span>{{ c.label }}</span><b>{{ c.value }}</b></a>
+      {% else %}<div class="row-line"><span>{{ c.label }}</span><b>{{ c.value }}</b></div>{% endif %}
+    {% endfor %}
+  </section>{% endfor %}
+</div>
 {% endblock %}
