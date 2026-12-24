@@ -1,4 +1,4 @@
-<div class="card mb-3"><div class="table-responsive"><table class="table table-hover align-middle m-0">
+<div class="card data-card mb-3"><div class="table-responsive"><table class="table table-hover align-middle m-0">
   <thead class="table-light"><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
   <tbody>
   {% for row in rows %}<tr>{% for c in row %}<td>{% include "ui/cell.html" %}</td>{% endfor %}</tr>

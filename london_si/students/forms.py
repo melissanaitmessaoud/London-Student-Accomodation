@@ -8,7 +8,7 @@ from .models import Document, Guarantor, Student, University
 class UniversityForm(BootstrapMixin, forms.ModelForm):
     class Meta:
         model = University
-        fields = ["name", "address", "website"]
+        fields = ["name", "address", "website", "latitude", "longitude"]
 
 
 class GuarantorForm(BootstrapMixin, forms.ModelForm):

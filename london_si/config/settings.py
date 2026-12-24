@@ -10,10 +10,19 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Local secrets: KEY=value lines in london_si/.env (git-ignored). Real environment variables win.
+_env = BASE_DIR / ".env"
+if _env.exists():
+    for _line in _env.read_text(encoding="utf-8-sig").splitlines():
+        _name, _sep, _value = _line.strip().partition("=")
+        if _sep and not _name.startswith("#"):
+            os.environ.setdefault(_name.strip(), _value.strip().strip("\"'"))
 
 
 # Quick-start development settings - unsuitable for production
@@ -47,6 +56,7 @@ INSTALLED_APPS = [
     "finance",
     "maintenance",
     "reports",
+    "api",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -145,3 +155,9 @@ MAILERS = {
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+
+# Browser key for the Maps JavaScript API. Restrict it by website in Google Cloud.
+GOOGLE_MAPS_API_KEY = os.environ.get("GOOGLE_MAPS_API_KEY", "")
+# Django's default ("same-origin") hides the site from Google, which then
+# rejects keys that are restricted by website.
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"

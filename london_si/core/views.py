@@ -1,7 +1,9 @@
 """Role-based dashboards, shortcuts and protected media files."""
+import posixpath
 from datetime import timedelta
 
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Sum
 from django.shortcuts import redirect, render
@@ -34,8 +36,8 @@ SHORTCUTS = {
 }
 
 
-def _card(label, value, url_name=None, query=""):
-    return {"label": label, "value": value,
+def _card(label, value, url_name=None, query="", group="Overview", alert=False):
+    return {"label": label, "value": value, "group": group, "alert": alert,
             "url": reverse(url_name) + query if url_name else ""}
 
 
@@ -65,13 +67,15 @@ def _staff_cards(user):
                   apps.filter(submission_date__gte=today - timedelta(days=7)).count(),
                   "application_list"),
             _card("Incomplete files", apps.filter(status="incomplete").count(),
-                  "application_list", "?status=incomplete"),
+                  "application_list", "?status=incomplete", alert=True),
             _card("Waiting for a decision", apps.filter(status="under_review").count(),
                   "application_list", "?status=under_review"),
             _card("Reservations to confirm",
                   Reservation.objects.filter(status="pending").count(),
                   "reservation_list", "?status=pending"),
         ]
+        for card in cards[-4:]:
+            card["group"] = "Admissions"
     if user_has_role(user, ["residence_manager", "maintenance"]):
         by = dict(Room.objects.values_list("status").annotate(n=Count("id")).order_by())
         confirmed = Reservation.objects.filter(status="confirmed")
@@ -87,8 +91,10 @@ def _staff_cards(user):
                   confirmed.filter(end_date__range=(today, soon)).count(), "reservation_list"),
             _card("Open incidents", open_requests.count(), "request_list"),
             _card("Late interventions", open_requests.filter(late_filter()).count(),
-                  "request_list", "?late_only=on"),
+                  "request_list", "?late_only=on", alert=True),
         ]
+        for card in cards[-7:]:
+            card["group"] = "Rooms and residents"
     if user_has_role(user, ["finance_officer"]):
         finance.update_overdue()
         month = Payment.objects.filter(status="valid", payment_date__year=today.year,
@@ -100,9 +106,11 @@ def _staff_cards(user):
             _card("Received this month (GBP)", month.aggregate(t=Sum("amount"))["t"] or 0,
                   "payment_list"),
             _card("Late invoices", unpaid.filter(status="overdue").count(),
-                  "invoice_list", "?status=overdue"),
+                  "invoice_list", "?status=overdue", alert=True),
             _card("Student balances (GBP)", sum(i.balance for i in unpaid), "balance_list"),
         ]
+        for card in cards[-4:]:
+            card["group"] = "Finance"
     if not cards:
         cards = [_card("Residences", Residence.objects.count(), "residence_list"),
                  _card("Rooms", Room.objects.count(), "room_list")]
@@ -137,8 +145,6 @@ def save_shortcuts(request):
 
 
 def _may_read(user, path):
-    if path.startswith("rooms/"):
-        return True
     student = getattr(user, "student_profile", None)
     if path.startswith(("documents/", "right_to_rent/")):
         if user_has_role(user, ADMISSIONS + ["residence_manager"]):
@@ -153,9 +159,14 @@ def _may_read(user, path):
             or MaintenanceRequest.objects.filter(photo=path, student=student).exists())
 
 
-@login_required
 def protected_media(request, path):
-    """Uploaded files are private: only allowed users can download them."""
-    if not _may_read(request.user, path):
+    """Room and residence photos are public; every other upload is private."""
+    clean = posixpath.normpath(path)
+    if clean != path or clean.startswith(("/", "..")) or "\\" in path:
         raise PermissionDenied
-    return serve(request, path, document_root=settings.MEDIA_ROOT)
+    if not clean.startswith(("rooms/", "residences/")):
+        if not request.user.is_authenticated:
+            return redirect_to_login(request.get_full_path())
+        if not _may_read(request.user, clean):
+            raise PermissionDenied
+    return serve(request, clean, document_root=settings.MEDIA_ROOT)

@@ -38,3 +38,20 @@ SCREENS
   Printing      "Print / PDF" buttons (use "Save as PDF" in the browser)
   Charts and styling load from a CDN, so the demo needs an Internet connection.
   Tests: python manage.py test
+
+REACT FRONTEND   http://127.0.0.1:8000/app/
+  Setup:   python manage.py makemigrations residences students
+           python manage.py migrate
+           python manage.py seed_showcase       (fictional homes and viewing times)
+           python scripts/fetch_images.py       (Wikimedia Commons photos + credits)
+  Source:  frontend/src     Build: cd frontend, npm install, npm run build
+  API:     api/ (JSON, Django session + CSRF), mounted at /api/
+  Public:  home, explore with filters and map, home details, viewing request
+  Student: account, saved homes, profile, applications, proposals
+  Staff management screens remain the Django pages.
+
+GOOGLE MAPS
+  Copy .env.example to .env and set GOOGLE_MAPS_API_KEY, then restart runserver.
+  In Google Cloud: enable "Maps JavaScript API" and billing, and restrict the key
+  to your websites (http://127.0.0.1:8000/* and http://localhost:8000/*).
+  Never commit .env.

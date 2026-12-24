@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="page-head">
   <h1 class="h3 m-0">{{ object }}</h1>
   <div>{% if can_write %}<a class="btn btn-outline-primary" href="{% url name|add:'_update' object.pk %}">Edit</a>{% endif %}
   <a class="btn btn-link" href="{% url name|add:'_list' %}">Back to list</a></div>
 </div>
-<div class="card" style="max-width:700px"><dl class="row m-0 p-3">
+<div class="card record-card"><dl class="row m-0 p-3">
   {% for label, value in fields %}<dt class="col-sm-4">{{ label }}</dt><dd class="col-sm-8">{{ value }}</dd>{% endfor %}
 </dl></div>
 {% endblock %}
