@@ -1,12 +1,13 @@
 {% extends "base.html" %}
 {% block title %}{{ title }}{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h3 m-0">{{ title }}</h1>
-  <div class="no-print"><a class="btn btn-outline-secondary" href="?{{ querystring }}&print=1">Print list</a>
+<div class="page-head">
+  <div><h1 class="h3 m-0">{{ title }}</h1>
+    <p class="page-count">{% if paginator %}{{ paginator.count }}{% else %}{{ rows|length }}{% endif %} record{% if paginator %}{{ paginator.count|pluralize }}{% else %}{{ rows|length|pluralize }}{% endif %}</p></div>
+  <div class="no-print head-actions"><a class="btn btn-outline-secondary" href="?{{ querystring }}&print=1">Print list</a>
   {% if can_write %}<a class="btn btn-primary" href="{% url name|add:'_create' %}">+ New {{ singular|lower }}</a>{% endif %}</div>
 </div>
-<form method="get" class="row g-2 mb-3">
+<form method="get" class="row g-2 filter-bar no-print">
   {% if has_search %}<div class="col-md-4"><input name="q" value="{{ q }}" class="form-control" placeholder="Search..."></div>{% endif %}
   {% for f in filter_widgets %}
   <div class="col-md-2"><select name="{{ f.name }}" class="form-select">
@@ -17,18 +18,18 @@
   <div class="col-auto"><button class="btn btn-outline-primary">Filter</button>
     <a class="btn btn-link" href="{% url name|add:'_list' %}">Reset</a></div>
 </form>
-<div class="card"><div class="table-responsive"><table class="table table-hover align-middle m-0">
+<div class="card data-card"><div class="table-responsive"><table class="table table-hover align-middle m-0">
   <thead class="table-light"><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}<th></th></tr></thead>
   <tbody>
   {% for row in rows %}
     <tr>{% for c in row.cells %}<td>{{ c }}</td>{% endfor %}
-      <td class="text-end text-nowrap no-print">
+      <td class="text-end text-nowrap no-print row-actions">
         <a class="btn btn-sm btn-outline-secondary" href="{% url name|add:'_detail' row.obj.pk %}">View</a>
         {% if can_write %}
         <a class="btn btn-sm btn-outline-primary" href="{% url name|add:'_update' row.obj.pk %}">Edit</a>
         <a class="btn btn-sm btn-outline-danger" href="{% url name|add:'_delete' row.obj.pk %}">Delete</a>{% endif %}
       </td></tr>
-  {% empty %}<tr><td colspan="{{ headers|length|add:1 }}" class="text-center text-muted py-4">Nothing found.</td></tr>
+  {% empty %}<tr><td colspan="{{ headers|length|add:1 }}" class="text-center text-muted py-4"><strong class="d-block">Nothing found.</strong>Try another search or reset the filters.</td></tr>
   {% endfor %}
   </tbody></table></div></div>
 {% if is_paginated %}

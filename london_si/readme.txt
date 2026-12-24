@@ -49,3 +49,9 @@ REACT FRONTEND   http://127.0.0.1:8000/app/
   Public:  home, explore with filters and map, home details, viewing request
   Student: account, saved homes, profile, applications, proposals
   Staff management screens remain the Django pages.
+
+GOOGLE MAPS
+  Copy .env.example to .env and set GOOGLE_MAPS_API_KEY, then restart runserver.
+  In Google Cloud: enable "Maps JavaScript API" and billing, and restrict the key
+  to your websites (http://127.0.0.1:8000/* and http://localhost:8000/*).
+  Never commit .env.

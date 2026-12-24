@@ -3,6 +3,7 @@ import json
 from functools import wraps
 
 from django.contrib.auth import authenticate, login, logout
+from django.conf import settings
 from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
@@ -116,6 +117,7 @@ def register(request):
 @require_GET
 def meta(request):
     return JsonResponse({
+        "mapsKey": settings.GOOGLE_MAPS_API_KEY,
         "boroughs": list(Borough.objects.values_list("name", flat=True)),
         "types": [{"value": v, "label": l} for v, l in AccommodationType.TYPE_CHOICES],
         "universities": [{"id": str(u.pk), "name": u.name} for u in University.objects.all()],

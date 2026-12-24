@@ -60,6 +60,15 @@ function Profile() {
   );
 }
 
+const STAGES = ['Sent', 'Review', 'Decision'];
+const stageOf = (status) => (['draft', 'incomplete'].includes(status) ? 0
+  : ['submitted', 'under_review'].includes(status) ? 1 : 2);
+
+function Progress({ status }) {
+  const now = stageOf(status);
+  return <ol className="progress">{STAGES.map((s, i) => <li key={s} className={i <= now ? 'done' : ''}>{s}</li>)}</ol>;
+}
+
 function Requests() {
   const viewings = useFetch('viewings/');
   const applications = useFetch('applications/');
@@ -82,7 +91,8 @@ function Requests() {
           <li key={a.id} style={{ flexWrap: 'wrap' }}>
             <span><strong>{a.residences.join(', ') || a.period}</strong><br />{a.arrival} to {a.departure}
               {a.status === 'incomplete' && <><br /><span className="small">Still missing: {a.missing.join(', ')}. <a href={`/my/applications/${a.id}/`}>Complete it</a></span></>}</span>
-            <span>{a.statusLabel}</span>
+            <span className={'pill ' + a.status}>{a.statusLabel}</span>
+            <Progress status={a.status} />
             {a.proposals.filter((p) => p.status === 'pending').map((p) => (
               <div className="notice" key={p.id} style={{ width: '100%' }}>We can offer you room {p.room}, arriving {p.arrival}.{' '}
                 <button className="chip on" onClick={() => act(`proposals/${p.id}/`, { accept: true }, applications)}>Accept</button>{' '}
@@ -108,22 +118,32 @@ function Saved() {
 
 export const Account = () => <Gate studentOnly><AccountBody /></Gate>;
 function AccountBody() {
+  const { user, favourites } = useApp();
   const [tab, setTab] = useState('Requests');
   const tabs = { Requests: <Requests />, Saved: <Saved />, Profile: <Profile /> };
   return (
     <div className="wrap" style={{ paddingTop: 30 }}>
+      <div className="eyebrow">{user.name || user.email}</div>
       <h2>Your London, so far.</h2>
-      <div className="chips" style={{ marginBottom: 22 }}>{Object.keys(tabs).map((t) => <button key={t} className={'chip' + (t === tab ? ' on' : '')} onClick={() => setTab(t)}>{t}</button>)}</div>
-      {tabs[tab]}
+      <div className="account">
+        <nav className="account-side" aria-label="Account">
+          {Object.keys(tabs).map((t) => <button key={t} aria-current={t === tab ? 'page' : undefined} onClick={() => setTab(t)}>{t}{t === 'Saved' && favourites.length ? ` (${favourites.length})` : ''}</button>)}
+          <a href="/my/documents/">Documents</a>
+          <a href="/my/stay/">Agreements and payments</a>
+          <a href="/maintenance/">Maintenance</a>
+          <Link to="/dashboard">Dashboard</Link>
+        </nav>
+        <div>{tabs[tab]}</div>
+      </div>
     </div>
   );
 }
 
 export const Apply = (props) => <Gate studentOnly><ApplyBody {...props} /></Gate>;
-function ApplyBody({ residence, type }) {
+function ApplyBody({ residence, type, arrival, departure }) {
   const home = useFetch(`homes/${residence}/${type}/`);
   const meta = useFetch('meta/');
-  const [values, setValues] = useState({ academic_period: '', arrival_date: '', departure_date: '', budget: '', preferences: '' });
+  const [values, setValues] = useState({ academic_period: '', arrival_date: arrival || '', departure_date: departure || '', budget: '', preferences: '' });
   const [error, setError] = useState('');
   const set = (key) => (e) => setValues({ ...values, [key]: e.target.value });
   if (home.loading || meta.loading) return <div className="wrap section"><Loading /></div>;

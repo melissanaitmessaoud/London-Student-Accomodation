@@ -72,7 +72,30 @@ main input[type=file] { padding:7px 10px; }
 .shortcuts summary { cursor:pointer; color:var(--accent); font-weight:600; font-size:.9rem; }
 .shortcuts form { position:absolute; z-index:5; top:30px; left:0; min-width:240px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 18px; box-shadow:0 10px 30px rgba(24,33,58,.12); }
 
+/* management pages */
+.page-head { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:14px; margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid var(--line); }
+.page-count { margin:4px 0 0; color:var(--muted); font-size:.88rem; }
+.head-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.filter-bar { margin:0 0 18px; padding:8px 8px 16px; background:var(--card); border:1px solid var(--line); border-radius:20px; }
+.data-card .table thead th { background:var(--ink); color:#fff; border-color:var(--ink); font-size:.74rem; font-weight:600; text-transform:uppercase; letter-spacing:.07em; white-space:nowrap; }
+.data-card .table tbody tr:last-child td { border-bottom:0; }
+.row-actions .btn { --bs-btn-padding-x:.8rem; }
+.form-card { max-width:920px; }
+.form-card .card-body, .record-card dl { padding:24px!important; }
+.form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 20px; }
+.form-grid > :has(textarea), .form-grid > :has(select[multiple]) { grid-column:1/-1; }
+.form-grid .form-label, .form-grid .form-check-label { font-size:.86rem; font-weight:600; }
+.form-actions { margin-top:24px; padding-top:18px; border-top:1px solid var(--line); }
+.record-card { max-width:920px; }
+.record-card dt { font-size:.76rem; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); padding-top:12px; }
+.record-card dd { margin:0; padding-top:10px; padding-bottom:10px; border-bottom:1px solid var(--line); }
+.pill { display:inline-block; padding:3px 12px; border-radius:99px; font-size:.78rem; font-weight:600; white-space:nowrap; background:var(--sage); color:var(--ink); }
+.pill.good { background:#d6ead9; color:#245336; }
+.pill.wait { background:#fff0bd; color:#6b5200; }
+.pill.bad { background:#f6dedb; color:var(--bad); }
+
 @media (max-width:860px) {
+  .form-grid { grid-template-columns:1fr; }
   .sidebar { display:none; position:fixed; z-index:20; }
   .sidebar.open { display:block; }
   .topbar { padding:10px 16px; flex-wrap:wrap; }

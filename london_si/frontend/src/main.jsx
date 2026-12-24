@@ -6,6 +6,7 @@ import { Footer, Link, Nav } from './ui';
 import Home from './pages/Home';
 import Explore from './pages/Explore';
 import Listing from './pages/Listing';
+import { Guide, Guides } from './pages/Guides';
 import Viewing from './pages/Viewing';
 import { Login, Register } from './pages/Auth';
 import { Account, Apply, Dashboard } from './pages/Account';
@@ -15,8 +16,9 @@ function Page({ path, query }) {
   if (path === '/') return <Home />;
   if (first === 'explore') return <Explore query={query} />;
   if (first === 'home' && b) return <Listing residence={a} type={b} />;
-  if (first === 'viewing' && b) return <Viewing residence={a} type={b} />;
-  if (first === 'apply' && b) return <Apply residence={a} type={b} />;
+  if (first === 'viewing' && b) return <Viewing residence={a} type={b} initialDay={query.get('day')} />;
+  if (first === 'guides') return a ? <Guide slug={a} /> : <Guides />;
+  if (first === 'apply' && b) return <Apply residence={a} type={b} arrival={query.get('arrival')} departure={query.get('departure')} />;
   if (first === 'login') return <Login next={query.get('next')} />;
   if (first === 'register') return <Register next={query.get('next')} />;
   if (first === 'account') return <Account />;
@@ -45,7 +47,7 @@ function Root() {
   return (
     <App.Provider value={{ user, setUser, favourites, toggleFavourite, logout }}>
       <Nav />
-      <main key={location.path}><Page {...location} /></main>
+      <main key={location.path + '?' + location.query}><Page {...location} /></main>
       <Footer />
     </App.Provider>
   );

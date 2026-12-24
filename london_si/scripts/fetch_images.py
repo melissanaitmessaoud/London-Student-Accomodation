@@ -10,6 +10,8 @@ import argparse
 import html
 import json
 import re
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -21,7 +23,11 @@ LICENCE = re.compile(r"^(cc0|public domain|cc by(-sa)? \d)", re.I)
 
 # name -> searches tried in order
 PHOTOS = {
-    "hero": ["London skyline Thames dusk", "London terraced street"],
+    "hero": ["Palace of Westminster Westminster Bridge Thames", "Big Ben Westminster Bridge"],
+    "guide-travel": ["London red bus street", "London Underground roundel station"],
+    "guide-renting": ["London Victorian terrace front doors", "London mews houses"],
+    "guide-health": ["London park spring walk", "Regent's Park London"],
+    "guide-first-week": ["London South Bank people", "London street market"],
     "area-camden": ["Camden Lock London", "Camden High Street"],
     "area-greenwich": ["Greenwich Park view London", "Greenwich London street"],
     "area-islington": ["Islington terraced houses", "Upper Street Islington"],
@@ -36,8 +42,15 @@ PHOTOS = {
 
 
 def get(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=30) as reply:
-        return reply.read()
+    for attempt in range(4):
+        try:
+            request = urllib.request.Request(url, headers=AGENT)
+            with urllib.request.urlopen(request, timeout=30) as reply:
+                return reply.read()
+        except urllib.error.HTTPError as error:
+            if error.code != 429 or attempt == 3:  # 429 = Commons asks us to slow down
+                raise
+            time.sleep(5 * (attempt + 1))
 
 
 def plain(value):
