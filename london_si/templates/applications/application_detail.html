@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Application{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 m-0">Application of <a href="{% url 'student_detail' app.student.pk %}">{{ app.student }}</a>
+    <span class="badge text-bg-primary fs-6">{{ app.get_status_display }}</span></h1>
+  <div>{% if can_write %}<a class="btn btn-outline-primary" href="{% url 'application_update' app.pk %}">Edit</a>{% endif %}
+    <a class="btn btn-link" href="{% url 'application_list' %}">Back to list</a></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card mb-3"><dl class="row m-0 p-3">
+      <dt class="col-sm-5">Period</dt><dd class="col-sm-7">{{ app.academic_period }}</dd>
+      <dt class="col-sm-5">Stay</dt><dd class="col-sm-7">{{ app.arrival_date }} to {{ app.departure_date }}</dd>
+      <dt class="col-sm-5">Preferred type</dt><dd class="col-sm-7">{{ app.preferred_type|default:"-" }}</dd>
+      <dt class="col-sm-5">Preferred borough</dt><dd class="col-sm-7">{{ app.preferred_borough|default:"-" }}</dd>
+      <dt class="col-sm-5">Budget</dt><dd class="col-sm-7">{% if app.budget %}GBP {{ app.budget }}{% else %}-{% endif %}</dd>
+      <dt class="col-sm-5">Guarantor</dt><dd class="col-sm-7">{{ app.guarantor|default:"-" }}</dd>
+      <dt class="col-sm-5">Channel</dt><dd class="col-sm-7">{{ app.get_channel_display }}</dd>
+      <dt class="col-sm-5">Submitted</dt><dd class="col-sm-7">{{ app.submission_date }}</dd>
+      {% if app.decision_date %}<dt class="col-sm-5">Decision</dt><dd class="col-sm-7">{{ app.decision_date }} by {{ app.decided_by|default:"-" }}</dd>{% endif %}
+      {% if app.rejection_reason %}<dt class="col-sm-5">Reason</dt><dd class="col-sm-7">{{ app.rejection_reason }}</dd>{% endif %}
+      {% if app.preferences %}<dt class="col-sm-5">Preferences</dt><dd class="col-sm-7">{{ app.preferences }}</dd>{% endif %}
+      {% if app.observations %}<dt class="col-sm-5">Notes</dt><dd class="col-sm-7">{{ app.observations }}</dd>{% endif %}
+    </dl></div>
+
+    <div class="card mb-3"><div class="card-header">Completeness check</div><div class="card-body">
+      {% if missing %}<div class="text-danger mb-1">Missing:</div><ul class="mb-0">{% for m in missing %}<li>{{ m }}</li>{% endfor %}</ul>
+      {% else %}<span class="text-success">Complete.</span>{% endif %}
+    </div></div>
+  </div>
+
+  <div class="col-lg-7">
+    {% if can_write %}
+    <div class="card mb-3"><div class="card-header">Actions</div><div class="card-body d-flex flex-wrap gap-2 align-items-start">
+      {% if app.status == 'draft' or app.status == 'incomplete' %}
+      <form method="post" action="{% url 'application_action' app.pk 'submit' %}">{% csrf_token %}<button class="btn btn-primary">Submit for review</button></form>
+      {% endif %}
+      {% if app.status == 'under_review' or app.status == 'waitlisted' %}
+      <form method="post" action="{% url 'application_action' app.pk 'accepted' %}">{% csrf_token %}<button class="btn btn-success">Accept</button></form>
+      {% if app.status == 'under_review' %}<form method="post" action="{% url 'application_action' app.pk 'waitlisted' %}">{% csrf_token %}<button class="btn btn-warning">Waiting list</button></form>{% endif %}
+      <form method="post" action="{% url 'application_action' app.pk 'rejected' %}" class="d-flex gap-2">{% csrf_token %}
+        <input name="reason" class="form-control" placeholder="Reason for refusal" required><button class="btn btn-danger">Reject</button></form>
+      {% endif %}
+      {% if app.status == 'accepted' %}<a class="btn btn-success" href="{% url 'proposal_create' app.pk %}">Propose a room</a>{% endif %}
+      {% if app.status != 'rejected' and app.status != 'withdrawn' %}
+      <form method="post" action="{% url 'application_action' app.pk 'withdraw' %}">{% csrf_token %}<button class="btn btn-outline-secondary">Withdraw</button></form>{% endif %}
+    </div></div>
+    {% endif %}
+
+    <div class="card mb-3"><div class="card-header">Residence choices (in order)</div>
+      <ul class="list-group list-group-flush">
+      {% for c in choices %}<li class="list-group-item d-flex justify-content-between align-items-center">
+        <span>{{ c.preference_order }}. {{ c.residence }}</span>
+        {% if can_write %}<form method="post" action="{% url 'choice_delete' c.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Remove</button></form>{% endif %}</li>
+      {% empty %}<li class="list-group-item text-muted">No choice yet.</li>{% endfor %}
+      {% if can_write %}<li class="list-group-item"><form method="post" action="{% url 'choice_add' app.pk %}" class="d-flex gap-2">{% csrf_token %}
+        {{ choice_form.residence }}<button class="btn btn-outline-primary text-nowrap">Add choice</button></form></li>{% endif %}
+      </ul></div>
+
+    <div class="card"><div class="card-header">Proposals</div>
+      <ul class="list-group list-group-flush">
+      {% for p in proposals %}<li class="list-group-item d-flex justify-content-between">
+        <a href="{% url 'proposal_detail' p.pk %}">{{ p.room }} (arrival {{ p.arrival_date }})</a>
+        <span class="badge text-bg-secondary">{{ p.get_status_display }}</span></li>
+      {% empty %}<li class="list-group-item text-muted">No proposal yet.</li>{% endfor %}
+      </ul></div>
+  </div>
+</div>
+{% endblock %}
