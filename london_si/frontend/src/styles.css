@@ -271,3 +271,4 @@ footer a { color: #fff; }
 
 .section-head { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; margin-bottom: 28px; }
 .section-head .btn { position: static; margin: 0; }
+.hero-word { display: none; }
