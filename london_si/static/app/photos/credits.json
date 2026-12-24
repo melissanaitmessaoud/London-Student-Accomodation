@@ -40,5 +40,19 @@
     "author": "aismallard",
     "licence": "CC BY-SA 3.0",
     "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "hero": {
+    "title": "Palace of Westminster, London - Feb 2007.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Palace_of_Westminster,_London_-_Feb_2007.jpg",
+    "author": "Diliff",
+    "licence": "CC BY-SA 2.5",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.5"
+  },
+  "guide-health": {
+    "title": "Queen Mary's Gardens, Regent's Park (7669082158).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Queen_Mary%27s_Gardens,_Regent%27s_Park_(7669082158).jpg",
+    "author": "Loz Pycock from London, UK",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0"
   }
 }

@@ -116,6 +116,7 @@ def register(request):
 # ---------- public catalogue ----------
 @require_GET
 def meta(request):
+    print("MAPS KEY LOADED IN REQUEST:", bool(settings.GOOGLE_MAPS_API_KEY))
     return JsonResponse({
         "mapsKey": settings.GOOGLE_MAPS_API_KEY,
         "boroughs": list(Borough.objects.values_list("name", flat=True)),
