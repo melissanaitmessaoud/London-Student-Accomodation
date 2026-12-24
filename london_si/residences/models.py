@@ -1,3 +1,5 @@
+from datetime import date
+
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -132,7 +134,17 @@ class Price(BaseModel):
     class Meta:
         ordering = ["-start_date"]
 
+    discount_percent = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
+    conditions = models.CharField(max_length=255, blank=True,
+                                  help_text="Conditions of the discount")
+
+    @property
+    def net_amount(self):
+        return self.amount * (100 - (self.discount_percent or 0)) / 100
+
     def clean(self):
+        if self.discount_percent is not None and not 0 <= self.discount_percent <= 100:
+            raise ValidationError("The discount must be between 0 and 100.")
         if self.start_date and self.end_date and self.end_date < self.start_date:
             raise ValidationError("end_date must be after start_date")
 
@@ -195,6 +207,13 @@ class Room(BaseModel):
     # ---------- business rules (Section 2) ----------
     def is_available_ignoring_reservations(self, start, end):
         """False if a maintenance / unavailability period overlaps [start, end]."""
+        if self.available_from and start < self.available_from:
+            return False
+        flags = [self.MAINTENANCE, self.UNAVAILABLE]
+        # a status set by hand without any current dated period blocks the room
+        if self.status in flags and not self.status_periods.filter(
+                status__in=flags, end_date__gte=date.today()).exists():
+            return False
         blocked = self.status_periods.filter(
             status__in=[self.MAINTENANCE, self.UNAVAILABLE], start_date__lte=end
         ).filter(models.Q(end_date__isnull=True) | models.Q(end_date__gte=start))
@@ -249,3 +268,37 @@ class RoomStatusHistory(BaseModel):
     class Meta:
         ordering = ["-created_at"]
         verbose_name_plural = "room status histories"
+
+
+class FacilityBooking(BaseModel):
+    """Reservation of a shared space by a resident."""
+    BOOKED, CANCELLED = "booked", "cancelled"
+    facility = models.ForeignKey(SharedFacility, on_delete=models.CASCADE,
+                                 related_name="bookings")
+    student = models.ForeignKey("students.Student", on_delete=models.CASCADE,
+                                related_name="bookings")
+    date = models.DateField()
+    start_time = models.TimeField()
+    end_time = models.TimeField()
+    status = models.CharField(max_length=10, default=BOOKED,
+                              choices=[(BOOKED, "Booked"), (CANCELLED, "Cancelled")])
+
+    class Meta:
+        ordering = ["-date", "start_time"]
+
+    def clean(self):
+        if not (self.facility_id and self.date and self.start_time and self.end_time):
+            return
+        if self.end_time <= self.start_time:
+            raise ValidationError("The end time must be after the start time.")
+        if self.status == self.BOOKED:
+            if self.date < date.today():
+                raise ValidationError("The date is in the past.")
+            overlapping = FacilityBooking.objects.filter(
+                facility=self.facility_id, date=self.date, status=self.BOOKED,
+                start_time__lt=self.end_time, end_time__gt=self.start_time).exclude(pk=self.pk)
+            if overlapping.count() >= (self.facility.capacity or 1):
+                raise ValidationError("This space is full at that time.")
+
+    def __str__(self):
+        return f"{self.facility} {self.date} {self.start_time}"

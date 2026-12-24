@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h1 class="h3 m-0">{{ title }} {% if badge %}<span class="badge text-bg-primary fs-6">{{ badge }}</span>{% endif %}</h1>
+  {% include "ui/buttons.html" %}
+</div>
+{% if note %}<div class="alert alert-info">{{ note }}</div>{% endif %}
+<div class="card mb-3"><dl class="row m-0 p-3">
+  {% for label, c in fields %}<dt class="col-sm-3">{{ label }}</dt><dd class="col-sm-9">{% include "ui/cell.html" %}</dd>{% endfor %}
+</dl></div>
+{% for s in sections %}<h2 class="h5">{{ s.title }}</h2>
+  {% include "ui/grid.html" with headers=s.headers rows=s.rows %}
+{% endfor %}
+{% endblock %}

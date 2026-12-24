@@ -1,0 +1,7 @@
+<div class="d-flex flex-wrap gap-2 no-print">
+  {% for b in buttons %}
+    {% if b.post %}<form method="post" action="{{ b.url }}">{% csrf_token %}<button class="btn btn-{{ b.style }}">{{ b.label }}</button></form>
+    {% else %}<a class="btn btn-{{ b.style }}" href="{{ b.url }}">{{ b.label }}</a>{% endif %}
+  {% endfor %}
+  <button type="button" class="btn btn-outline-secondary" onclick="window.print()">Print / PDF</button>
+</div>

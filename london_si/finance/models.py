@@ -70,7 +70,7 @@ class Payment(BaseModel):
     VALID, CANCELLED = "valid", "cancelled"
     STATUS_CHOICES = [(VALID, "Valid"), (CANCELLED, "Cancelled")]
     METHOD_CHOICES = [("card", "Card"), ("bank_transfer", "Bank transfer"),
-                      ("cash", "Cash"), ("other", "Other")]
+                      ("cash", "Cash"), ("other", "Other"), ("deposit", "Deducted from deposit")]
 
     student = models.ForeignKey("students.Student", on_delete=models.PROTECT,
                                 related_name="payments")

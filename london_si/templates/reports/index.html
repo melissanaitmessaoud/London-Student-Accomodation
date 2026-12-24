@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h1 class="h3 m-0">Reports</h1>
+  <button class="btn btn-outline-secondary no-print" onclick="window.print()">Print / PDF</button></div>
+<form method="get" class="row g-2 mb-3 no-print">
+  {% for field in form %}<div class="col-md-2"><label class="form-label small">{{ field.label }}</label>{{ field }}</div>{% endfor %}
+  <div class="col-12"><button class="btn btn-outline-primary">Filter</button></div>
+</form>
+<h2 class="h5">Occupancy</h2>
+<div class="row g-2 mb-2">{% for label, v in kpis %}<div class="col"><div class="card card-body"><small class="text-muted">{{ label }}</small><span class="fs-4">{{ v }}</span></div></div>{% endfor %}</div>
+<p class="text-muted small">Rate = occupied rooms / exploitable rooms x 100.
+  {% if peak %}Highest month: {{ peak.0 }} ({{ peak.1 }}%). Lowest: {{ low.0 }} ({{ low.1 }}%).{% endif %}</p>
+<div class="row g-3 mb-3">
+  <div class="col-md-6"><table class="table table-sm bg-white"><tr><th>Residence</th><th>Rooms</th><th>Occupied</th><th>Rate %</th></tr>
+    {% for a, b, c, e in by_residence %}<tr><td>{{ a }}</td><td>{{ b }}</td><td>{{ c }}</td><td>{{ e }}</td></tr>{% endfor %}</table></div>
+  <div class="col-md-6"><table class="table table-sm bg-white"><tr><th>Type</th><th>Rooms</th><th>Occupied</th><th>Rate %</th></tr>
+    {% for a, b, c, e in by_type %}<tr><td>{{ a }}</td><td>{{ b }}</td><td>{{ c }}</td><td>{{ e }}</td></tr>{% endfor %}</table></div>
+</div>
+<h2 class="h5">Applications and reservations</h2>
+<div class="row g-2 mb-3">{% for label, v in application_kpis %}<div class="col"><div class="card card-body"><small class="text-muted">{{ label }}</small><span class="fs-4">{{ v }}</span></div></div>{% endfor %}</div>
+<div class="row g-3 mb-3">{% for title, rows in distributions %}<div class="col-md-4"><table class="table table-sm bg-white"><tr><th colspan="2">{{ title }}</th></tr>
+  {% for name, n in rows %}<tr><td>{{ name }}</td><td>{{ n }}</td></tr>{% empty %}<tr><td>No data</td></tr>{% endfor %}</table></div>{% endfor %}</div>
+<h2 class="h5">Finance and quality</h2>
+<p>Late invoices: <strong>{{ late_count }}</strong> (GBP {{ late_total }})</p>
+<div class="row g-2 mb-3">{% for label, v in quality %}<div class="col"><div class="card card-body"><small class="text-muted">{{ label }}</small><span class="fs-4">{{ v }}</span></div></div>{% endfor %}</div>
+<div class="row g-3">{% for c in charts %}<div class="col-md-6"><div class="card card-body"><h3 class="h6">{{ c.title }}</h3><canvas id="chart{{ forloop.counter0 }}"></canvas></div></div>{% endfor %}</div>
+{{ charts|json_script:"chart-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+JSON.parse(document.getElementById("chart-data").textContent).forEach(function (c, i) {
+  new Chart(document.getElementById("chart" + i), {
+    type: c.type,
+    data: {labels: c.labels, datasets: [{label: c.title, data: c.values}]},
+    options: {plugins: {legend: {display: c.type === "doughnut"}}}
+  });
+});
+</script>
+{% endblock %}

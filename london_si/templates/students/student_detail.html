@@ -4,6 +4,8 @@
   <h1 class="h3 m-0">{{ object }}</h1>
   <div>{% if can_write %}<a class="btn btn-outline-primary" href="{% url 'student_update' object.pk %}">Edit</a>
     <a class="btn btn-primary" href="{% url 'application_create' %}?student={{ object.pk }}">+ New application</a>{% endif %}
+  <a class="btn btn-outline-secondary" href="{% url 'student_account' object.pk %}">Account</a>
+  {% if can_write and not object.user %}<form class="d-inline" method="post" action="{% url 'student_create_login' object.pk %}">{% csrf_token %}<button class="btn btn-outline-secondary">Create login</button></form>{% endif %}
   <a class="btn btn-link" href="{% url 'student_list' %}">Back to list</a></div>
 </div>
 <div class="row g-3">

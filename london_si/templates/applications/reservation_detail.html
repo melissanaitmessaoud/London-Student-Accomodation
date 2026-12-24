@@ -13,6 +13,7 @@
   <dt class="col-sm-4">Proposal</dt><dd class="col-sm-8"><a href="{% url 'proposal_detail' object.proposal.pk %}">open</a></dd>
 </dl></div>
 <div class="d-flex gap-2">
+  {% if object.status == 'confirmed' %}<a class="btn btn-primary" href="{% url 'agreement_create' object.pk %}">Generate agreement</a>{% endif %}
   {% if object.status == 'pending' %}
   <form method="post" action="{% url 'reservation_action' object.pk 'confirm' %}">{% csrf_token %}<button class="btn btn-success">Confirm reservation</button></form>{% endif %}
   {% if object.status == 'pending' or object.status == 'confirmed' %}

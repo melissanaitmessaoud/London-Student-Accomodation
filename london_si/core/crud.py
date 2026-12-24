@@ -14,6 +14,7 @@ from django.db.models import ProtectedError, Q
 from django.urls import path, reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
+from .services import audit
 from .permissions import PROPERTY_MANAGERS, STAFF, RoleRequiredMixin
 
 
@@ -49,6 +50,9 @@ def crud_urls(name, model, form_class, columns, search_fields=(), filters=(),
         allowed_roles = read_roles
         template_name = "crud/list.html"
         paginate_by = 20
+
+        def get_paginate_by(self, queryset):
+            return None if self.request.GET.get("print") else self.paginate_by
 
         def get_queryset(self):
             qs = model.objects.select_related(*select_related)
@@ -128,8 +132,12 @@ def crud_urls(name, model, form_class, columns, search_fields=(), filters=(),
             return ctx
 
         def form_valid(self, form):
+            verb = "create" if form.instance._state.adding else "update"
+            form.instance._changed_by = self.request.user
+            response = super().form_valid(form)
+            audit(self.request, f"{name}.{verb}", self.object)
             messages.success(self.request, f"{singular} saved.")
-            return super().form_valid(form)
+            return response
 
     class Create(FormMixin, CreateView):
         pass
@@ -152,6 +160,7 @@ def crud_urls(name, model, form_class, columns, search_fields=(), filters=(),
             return ctx
 
         def form_valid(self, form):
+            pk = self.object.pk
             try:
                 response = super().form_valid(form)
             except ProtectedError:
@@ -159,6 +168,8 @@ def crud_urls(name, model, form_class, columns, search_fields=(), filters=(),
                     self.request,
                     f"This {singular.lower()} is used by other records and cannot be deleted.")
                 return self.render_to_response(self.get_context_data(form=form))
+            self.object.pk = pk
+            audit(self.request, f"{name}.delete", self.object)
             messages.success(self.request, f"{singular} deleted.")
             return response
 

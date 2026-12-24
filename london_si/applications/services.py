@@ -12,6 +12,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
+from residences.services import set_room_status
 from residences.views import find_available_rooms
 
 from .models import Application, Proposal, Reservation
@@ -116,8 +117,21 @@ def change_reservation(reservation, new_status):
         raise RuleError("This reservation is closed.")
     if new_status == Reservation.CONFIRMED and reservation.status != Reservation.PENDING:
         raise RuleError("Only a reservation to confirm can be confirmed.")
+    if new_status == Reservation.CANCELLED and reservation.agreements.exclude(
+            status="cancelled").exists():
+        raise RuleError("Cancel the agreement of this reservation first.")
     reservation.status = new_status
     try:
         reservation.save()
     except ValidationError as e:
         raise RuleError(" ".join(e.messages))
+    _sync_room(reservation)
+
+
+def _sync_room(reservation):
+    room = reservation.room
+    if reservation.status == Reservation.CONFIRMED and room.status == room.AVAILABLE:
+        set_room_status(room, room.RESERVED, comment="Reservation confirmed")
+    elif reservation.status == Reservation.CANCELLED and room.status == room.RESERVED \
+            and not room.reservations.filter(status=Reservation.CONFIRMED).exists():
+        set_room_status(room, room.AVAILABLE, comment="Reservation cancelled")

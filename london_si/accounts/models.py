@@ -108,3 +108,13 @@ class AuditLog(BaseModel):
 
     def __str__(self):
         return f"{self.created_at:%Y-%m-%d %H:%M} {self.action}"
+
+
+class Shortcut(BaseModel):
+    """Favourite features shown on a user's dashboard (Section 0)."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="shortcuts")
+    key = models.CharField(max_length=40)
+
+    class Meta:
+        unique_together = ("user", "key")

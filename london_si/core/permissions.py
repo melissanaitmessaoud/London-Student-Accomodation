@@ -17,6 +17,12 @@ PROPERTY_MANAGERS = ["residence_manager", "admin"]
 ADMISSIONS = ["accommodation_officer", "reception", "admin"]
 
 
+# who prepares agreements and inspections
+AGREEMENT_STAFF = ["accommodation_officer", "residence_manager", "admin"]
+FINANCE = ["finance_officer", "admin"]
+MAINTENANCE = ["maintenance", "residence_manager", "admin"]
+
+
 def user_has_role(user, roles):
     if not user.is_authenticated:
         return False
@@ -46,7 +52,7 @@ def role_required(roles):
         def wrapper(request, *args, **kwargs):
             if not request.user.is_authenticated:
                 return redirect_to_login(request.get_full_path())
-            if not user_has_role(request.user, roles):
+            if roles and not user_has_role(request.user, roles):
                 raise PermissionDenied
             return view(request, *args, **kwargs)
         return wrapper

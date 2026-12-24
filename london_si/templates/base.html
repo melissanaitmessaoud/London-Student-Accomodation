@@ -11,38 +11,23 @@
     .sidebar a { color:#cfd6e6; text-decoration:none; display:block; padding:.5rem 1rem; border-radius:.375rem; }
     .sidebar a:hover, .sidebar a.active { background:#33415f; color:#fff; }
     .sidebar .section { color:#8c97b2; font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; margin:1rem 1rem .25rem; }
+    @media print { .no-print { display:none !important; } body { background:#fff; } }
   </style>
 </head>
 <body>
 {% if user.is_authenticated %}
 <div class="d-flex">
-  <nav class="sidebar p-2 flex-shrink-0">
+  <nav class="sidebar no-print p-2 flex-shrink-0">
     <div class="text-white fw-bold px-3 py-3 fs-5">London Student Living</div>
-    <a href="{% url 'home' %}" class="{% if request.path == '/' %}active{% endif %}">Dashboard</a>
-    <a href="{% url 'availability' %}" class="{% if 'availability' in request.path %}active{% endif %}">Availability search</a>
-    {% if is_staff_role %}
-    <div class="section">Properties</div>
-    <a href="{% url 'residence_list' %}" class="{% if '/residences' in request.path %}active{% endif %}">Residences</a>
-    <a href="{% url 'building_list' %}" class="{% if '/buildings' in request.path %}active{% endif %}">Buildings</a>
-    <a href="{% url 'floor_list' %}" class="{% if '/floors' in request.path %}active{% endif %}">Floors</a>
-    <a href="{% url 'room_list' %}" class="{% if '/rooms' in request.path %}active{% endif %}">Rooms</a>
-    <a href="{% url 'type_list' %}" class="{% if '/types' in request.path %}active{% endif %}">Accommodation types</a>
-    <a href="{% url 'price_list' %}" class="{% if '/prices' in request.path %}active{% endif %}">Prices</a>
-    {% endif %}
-    {% if is_staff_role %}
-    <div class="section">Admissions</div>
-    <a href="{% url 'student_list' %}" class="{% if '/students' in request.path %}active{% endif %}">Students</a>
-    <a href="{% url 'guarantor_list' %}" class="{% if '/guarantors' in request.path %}active{% endif %}">Guarantors</a>
-    <a href="{% url 'university_list' %}" class="{% if '/universities' in request.path %}active{% endif %}">Universities</a>
-    <a href="{% url 'document_list' %}" class="{% if '/documents' in request.path %}active{% endif %}">Documents</a>
-    <a href="{% url 'application_list' %}" class="{% if '/applications' in request.path %}active{% endif %}">Applications</a>
-    <a href="{% url 'proposal_list' %}" class="{% if '/proposals' in request.path %}active{% endif %}">Proposals</a>
-    <a href="{% url 'reservation_list' %}" class="{% if '/reservations' in request.path %}active{% endif %}">Reservations</a>
-    {% endif %}
-    {% if user.is_superuser %}<div class="section">Admin</div><a href="/admin/">Django admin</a>{% endif %}
+    {% for title, items in menu %}
+      {% if title %}<div class="section">{{ title }}</div>{% endif %}
+      {% for label, url, active in items %}<a href="{{ url }}" class="{% if active %}active{% endif %}">{{ label }}</a>{% endfor %}
+    {% endfor %}
+    {% if user.is_superuser %}<a href="/admin/">Django admin</a>{% endif %}
   </nav>
   <div class="flex-grow-1">
-    <header class="bg-white border-bottom px-4 py-2 d-flex justify-content-end align-items-center gap-3">
+    <header class="no-print bg-white border-bottom px-4 py-2 d-flex justify-content-end align-items-center gap-3">
+      <a class="small" href="{% url 'notifications' %}">Notifications ({{ unread }})</a>
       <span class="text-muted small">{{ user.first_name }} {{ user.last_name }}
         {% if user.role %}<span class="badge text-bg-secondary">{{ user.role }}</span>{% endif %}</span>
       <form method="post" action="{% url 'logout' %}" class="m-0">{% csrf_token %}
@@ -58,7 +43,10 @@
   </div>
 </div>
 {% else %}
-  {% block anon %}{% endblock %}
+  <main class="container py-4">
+    {% for m in messages %}<div class="alert alert-info">{{ m }}</div>{% endfor %}
+    {% block anon %}{% endblock %}
+  </main>
 {% endif %}
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>

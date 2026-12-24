@@ -5,6 +5,7 @@ INSTALL (first time)
   python -m venv venv
   source venv/bin/activate          (Windows: venv\Scripts\activate)
   pip install -r requirements.txt
+  python manage.py makemigrations accounts residences finance
   python manage.py migrate
   python manage.py seed_demo        (roles + demo data)
   python manage.py createsuperuser  (optional)
@@ -23,12 +24,17 @@ APPS
   agreements    Agreement, RightToRentCheck, Inspection
   finance       Invoice, Payment, PaymentAllocation, SecurityDeposit
   maintenance   MaintenanceRequest, Complaint
-  reports       dashboards and statistics (to do)
+  reports       statistics and charts
 
-SCREENS (step A + B)
-  Properties   residences, buildings, floors, rooms, types, prices, availability search
-  Admissions   students, guarantors, universities, documents, applications
-               (choices, completeness check, accept / reject / waiting list),
-               proposals -> reservations (confirm runs the overlap rules)
-  Business rules: applications/services.py     Role checks: core/permissions.py
-  Generic CRUD builder: core/crud.py           Tests: python manage.py test
+SCREENS
+  Properties    residences, buildings, floors, apartments, rooms, types, prices, facilities,
+                unavailability periods, availability search with cost estimate
+  Admissions    students, guarantors, documents, applications, proposals, reservations
+  Agreements    versions, Right to Rent, check-in / check-out, closing
+  Finance       schedule, invoices, payments, receipts, balances, deposits, reminders
+  Services      maintenance, complaints, facility bookings
+  Student side  sign-up, profile, documents, applications, stay, requests, notifications
+  Analysis      role dashboards with shortcuts, reports and charts, audit journal
+  Printing      "Print / PDF" buttons (use "Save as PDF" in the browser)
+  Charts and styling load from a CDN, so the demo needs an Internet connection.
+  Tests: python manage.py test

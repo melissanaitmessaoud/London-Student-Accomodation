@@ -4,8 +4,8 @@ from core.crud import crud_urls
 from core.permissions import ADMISSIONS
 
 from . import views
-from .forms import ApplicationForm
-from .models import Application, Proposal, Reservation
+from .forms import AcademicPeriodForm, ApplicationForm
+from .models import AcademicPeriod, Application, Proposal, Reservation
 
 urlpatterns = [
     path("applications/<uuid:pk>/", views.application_detail, name="application_detail"),
@@ -47,3 +47,9 @@ urlpatterns += crud_urls(
     filters=["status"], readonly=True, detail_template="applications/reservation_detail.html",
     select_related=["student", "room__floor__building__residence"],
 )
+
+urlpatterns += crud_urls(
+    "academicperiod", AcademicPeriod, AcademicPeriodForm, plural="academic-periods",
+    title="Academic periods", write_roles=ADMISSIONS,
+    columns=[("Label", "label"), ("From", "start_date"), ("To", "end_date")],
+    search_fields=["label"])
